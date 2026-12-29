@@ -1,10 +1,12 @@
+
 #!/bin/bash
 # ===========================================================
-# GODXARSH.exe - OBSIDIAN NEXT GEN (v12.0 - Godxarsh Edition)
-# Style: Modern Glass / Segmented Neo UI / Full Redesign
+# GODXARSH.exe - OBSIDIAN NEXT GEN (v12.0)
+# Edition: GODXARSH
+# Style: Modern Glass / Segmented Neo UI
 # ===========================================================
 
-# --- COLORS (Premium Palette) ---
+# --- COLORS ---
 B_BLUE='\033[1;38;5;33m'
 B_CYAN='\033[1;38;5;51m'
 B_PURPLE='\033[1;38;5;141m'
@@ -16,10 +18,10 @@ G='\033[0;38;5;244m'
 BG_SHADE='\033[48;5;236m'
 NC='\033[0m'
 
-# --- REAL-TIME METRICS ---
+# --- SYSTEM METRICS ---
 get_metrics() {
-    CPU=$(top -bn1 2>/dev/null | grep "Cpu(s)" | awk '{printf "%.0f", $2+$4}')
-    RAM=$(free 2>/dev/null | awk '/Mem:/ {if ($2>0) printf "%.0f", $3*100/$2}')
+    CPU=$(top -bn1 2>/dev/null | awk -F'[, ]+' '/Cpu\(s\)/ {for(i=1;i<=NF;i++) if($i=="id") {printf "%.0f",100-$(i-1); exit}}')
+    RAM=$(free 2>/dev/null | awk '/Mem:/ {if($2>0) printf "%.0f", $3*100/$2}')
     UPT=$(uptime -p 2>/dev/null | sed 's/up //' || echo "Unknown")
     DISK=$(df -h / 2>/dev/null | awk 'NR==2 {print $5}')
     CURRENT_HOST=$(hostname 2>/dev/null || echo "Unknown")
@@ -34,6 +36,13 @@ get_metrics() {
 run_remote() {
     local url="$1"
     local tmp_file
+    local status
+
+    if ! command -v curl >/dev/null 2>&1; then
+        echo -e "\n${B_RED}Error: curl is not installed.${NC}"
+        sleep 2
+        return 1
+    fi
 
     tmp_file=$(mktemp) || {
         echo -e "${B_RED}Unable to create temporary file.${NC}"
@@ -44,70 +53,84 @@ run_remote() {
     echo -e "\n${B_CYAN}Downloading module...${NC}"
 
     if ! curl -fsSL --connect-timeout 15 "$url" -o "$tmp_file"; then
-        echo -e "${B_RED}Download failed. Check URL or internet connection.${NC}"
+        echo -e "${B_RED}Download failed. Check URL or internet.${NC}"
         rm -f "$tmp_file"
         sleep 2
         return 1
     fi
 
-    if [[ ! -s "$tmp_file" ]]; then
-        echo -e "${B_RED}Downloaded file is empty.${NC}"
+    if [[ ! -s "$tmp_file" ]] || ! head -n 1 "$tmp_file" | grep -qE '^#!|^#'; then
+        echo -e "${B_RED}Invalid or empty script downloaded.${NC}"
+        rm -f "$tmp_file"
+        sleep 2
+        return 1
+    fi
+
+    echo -e "${B_GREEN}Download complete.${NC}"
+    echo -e "${G}Review remote scripts before running them.${NC}"
+
+    bash -n "$tmp_file"
+    if [[ $? -ne 0 ]]; then
+        echo -e "${B_RED}Script syntax check failed. Not running.${NC}"
         rm -f "$tmp_file"
         sleep 2
         return 1
     fi
 
     bash "$tmp_file"
-    local status=$?
+    status=$?
 
     rm -f "$tmp_file"
 
     if [[ $status -ne 0 ]]; then
-        echo -e "${B_RED}Module exited with an error (code: $status).${NC}"
+        echo -e "${B_RED}Module exited with error: $status${NC}"
     fi
 
     return "$status"
 }
 
-# --- MAIN UI RENDERER ---
+# --- MAIN UI ---
 render_ui() {
     clear
     get_metrics
 
-    # Top Status Bar
+    # TOP STATUS BAR
     echo -e " ${B_BLUE}${NC}${BG_SHADE}${W}  $CURRENT_HOST ${NC}${B_BLUE}${NC}  ${B_PURPLE}${NC}${BG_SHADE}${W}  $UPT ${NC}${B_PURPLE}${NC}  ${B_GREEN}${NC}${BG_SHADE}${W}  $DISK ${NC}${B_GREEN}${NC}  ${B_CYAN}${NC}${BG_SHADE}${W}  ${CPU}% ${B_PURPLE}RAM ${RAM}%${NC}${B_CYAN}${NC}"
 
-    echo -e ""
+    echo
 
-    # GODXARSH.exe BANNER
-    echo -e "${B_CYAN}   ██████╗  ██████╗ ██████╗ ██╗  ██╗ █████╗ ██████╗ ███████╗██╗  ██╗${NC}"
-    echo -e "${B_CYAN}  ██╔════╝ ██╔═══██╗██╔══██╗╚██╗██╔╝██╔══██╗██╔══██╗██╔════╝██║  ██║${NC}"
-    echo -e "${B_PURPLE}  ██║  ███╗██║   ██║██║  ██║ ╚███╔╝ ███████║██████╔╝███████╗███████║${NC}"
-    echo -e "${B_PURPLE}  ██║   ██║██║   ██║██║  ██║ ██╔██╗ ██╔══██║██╔══██╗╚════██║██╔══██║${NC}"
-    echo -e "${GOLD}  ╚██████╔╝╚██████╔╝██████╔╝██╔╝ ██╗██║  ██║██║  ██║███████║██║  ██║${NC}"
-    echo -e "${GOLD}   ╚═════╝  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝${NC}"
-    echo -e "                         ${G}GODXARSH.exe${NC}"
+    # GODXARSH BIG BANNER
+    echo -e "${B_CYAN}"
+    echo "   ██████╗  ██████╗ ██████╗ ██╗  ██╗ █████╗ ██████╗ ███████╗██╗  ██╗"
+    echo "  ██╔════╝ ██╔═══██╗██╔══██╗╚██╗██╔╝██╔══██╗██╔══██╗██╔════╝██║  ██║"
+    echo "  ██║  ███╗██║   ██║██║  ██║ ╚███╔╝ ███████║██████╔╝███████╗███████║"
+    echo "  ██║   ██║██║   ██║██║  ██║ ██╔██╗ ██╔══██║██╔══██╗╚════██║██╔══██║"
+    echo "  ╚██████╔╝╚██████╔╝██████╔╝██╔╝ ██╗██║  ██║██║  ██║███████║██║  ██║"
+    echo "   ╚═════╝  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝"
+    echo -e "${B_PURPLE}"
+    echo "                    G O D X A R S H"
+    echo -e "${GOLD}                       GODXARSH.exe${NC}"
 
     echo -e " ${G}────────────────────────────────────────────────────────────────────────────────${NC}"
-    echo -e ""
+    echo
 
-    # System Health
+    # SYSTEM STATUS
     echo -e " ${W}◉ SYSTEM STATUS${NC}"
-    printf "   ${G}CPU Usage:${NC} ${B_CYAN}%3s%%${NC}     ${G}RAM Usage:${NC} ${B_PURPLE}%3s%%${NC}     ${G}Network:${NC} ${B_GREEN}● CONNECTED${NC}\n" "$CPU" "$RAM"
+    printf "   ${G}CPU Usage:${NC} ${B_CYAN}%3s%%${NC}     ${G}RAM Usage:${NC} ${B_PURPLE}%3s%%${NC}     ${G}Network:${NC} ${B_GREEN}● UNKNOWN${NC}\n" "$CPU" "$RAM"
 
-    echo -e ""
+    echo
 
-    # Main Menu
+    # DEPLOYMENT MENU
     echo -e " ${B_CYAN} DEPLOYMENT & SERVICES${NC}"
-    echo -e " ${G}├─${NC} ${W}[1]${NC} VPS           ${G}├─${NC} ${W}[5]${NC} Themes "
-    echo -e " ${G}├─${NC} ${W}[2]${NC} Panel         ${G}├─${NC} ${W}[6]${NC} System "
+    echo -e " ${G}├─${NC} ${W}[1]${NC} VPS           ${G}├─${NC} ${W}[5]${NC} Themes"
+    echo -e " ${G}├─${NC} ${W}[2]${NC} Panel         ${G}├─${NC} ${W}[6]${NC} System"
     echo -e " ${G}├─${NC} ${W}[3]${NC} Wings         ${G}├─${NC} ${W}[7]${NC} Container"
-    echo -e " ${G}└─${NC} ${W}[8]${NC} ${B_GREEN}New Module${NC}           ${G}   ${NC}"
+    echo -e " ${G}└─${NC} ${W}[8]${NC} ${B_GREEN}New Module${NC}"
 
-    echo -e ""
+    echo
     echo -e " ${B_PURPLE} MAINTENANCE & TOOLS${NC}"
-    echo -e " ${G}├─${NC} ${W}[4]${NC} Toolbox              ${G}└─${NC} ${B_RED}${NC}${BG_SHADE}${W} [0] EXIT MENU ${NC}${B_RED}${NC}"
-    echo -e " ${G}└─${NC} ${W}[9]${NC} Extras"
+    echo -e " ${G}├─${NC} ${W}[4]${NC} Toolbox"
+    echo -e " ${G}└─${NC} ${W}[9]${NC} Extras                         ${B_RED}[0] EXIT MENU${NC}"
 
     echo -e "\n ${G}────────────────────────────────────────────────────────────────────────────────${NC}"
     echo -ne " ${B_CYAN}➜${NC} ${W}Enter Option${NC} ${G}(0-9):${NC} "
@@ -116,7 +139,11 @@ render_ui() {
 # --- MAIN LOOP ---
 while true; do
     render_ui
-    read -r opt
+
+    if ! read -r opt; then
+        echo -e "\n${B_RED}Input closed. Exiting.${NC}"
+        exit 0
+    fi
 
     case "$opt" in
 
@@ -157,12 +184,11 @@ while true; do
         9)
             echo -e "\n ${B_PURPLE}▶ Opening Extra Tools...${NC}"
             run_remote "https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/Extras/run.sh"
-            echo -e " ${G}GODXARSH.exe - More features coming soon.${NC}"
             sleep 2
             ;;
 
         0|exit|quit)
-            echo -e "\n ${B_RED}● DISCONNECTED${NC}  Goodbye from GODXARSH.exe."
+            echo -e "\n ${B_RED}● DISCONNECTED${NC} Goodbye from GODXARSH.exe."
             exit 0
             ;;
 
