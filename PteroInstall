@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==========================================================
-# NOBITA CLOUD SYSTEM | BANE-ANMESH 1S UPLINK
+# GODXARSH SYSTEM | 
 # DATE: 2026-04-08 | UI-TYPE: SEMA-HYPER-VISUAL → VIP ELITE
 # ==========================================================
 set -euo pipefail
@@ -17,15 +17,9 @@ W='\033[1;38;5;255m'     # Pure White
 DG='\033[0;38;5;244m'    # Steel Gray
 NC='\033[0m'             # Reset
 
-# --- CONFIG ---
-HOST="run.nobitahost.in"
-URL="https://${HOST}"
-NETRC="${HOME}/.netrc"
-IP="65.0.86.121"
-LOCL_IP="10.1.0.29"
+
 
 # --- VIP HEADER ---
-render_vip_header() {
     clear
     echo -e "${P}"
     cat << "EOF"
@@ -34,7 +28,7 @@ render_vip_header() {
 ██║  ███╗██║   ██║██║  ██║ ╚███╔╝ ███████║██████╔╝███████╗███████║
 ██║   ██║██║   ██║██║  ██║ ██╔██╗ ██╔══██║██╔══██╗╚════██║██╔══██║
 ╚██████╔╝╚██████╔╝██████╔╝██╔╝ ██╗██║  ██║██║  ██║███████║██║  ██║
- ╚═════╝  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝    
+ ╚═════╝  ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝ 
 EOF
     echo -e "${NC}"
 
@@ -46,7 +40,6 @@ EOF
     echo -e "\n${Y}                  ★★★ VIP ACCESS PROTOCOL ACTIVATED ★★★${NC}\n"
 }
 
-render_vip_header
 
 # --- NETWORK DIAGNOSTICS (VIP Style) ---
 echo -e " ${C}◉ NETWORK ROUTE DIAGNOSTICS${NC}"
