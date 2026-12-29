@@ -1,10 +1,11 @@
+
 #!/bin/bash
 # ===========================================================
-# CODING HUB -  (v12.0 - GODXARSH)
-# Style: Modern Glass / Segmented Neo UI / Full Redesign
+# CODING HUB - v12.0 - GODXARSH
+# Style: Modern Glass / Segmented Neo UI
 # ===========================================================
 
-# --- COLORS (Premium Palette) ---
+# --- COLORS ---
 B_BLUE='\033[1;38;5;33m'
 B_CYAN='\033[1;38;5;51m'
 B_PURPLE='\033[1;38;5;141m'
@@ -19,22 +20,20 @@ NC='\033[0m'
 # --- REAL-TIME METRICS ---
 get_metrics() {
     CPU=$(top -bn1 | grep "Cpu(s)" | awk '{printf "%.0f", $2+$4}' 2>/dev/null || echo "??")
-    RAM=$(free | grep Mem | awk '{printf "%.0f", $3*100/$2}' 2>/dev/null || echo "??")
-    UPT=$(uptime -p | sed 's/up //' 2>/dev/null || echo "Unknown")
+    RAM=$(free | awk '/Mem:/ {if ($2>0) printf "%.0f", $3*100/$2}' 2>/dev/null || echo "??")
+    UPT=$(uptime -p 2>/dev/null | sed 's/up //' || echo "Unknown")
     DISK=$(df -h / | awk 'NR==2 {print $5}' 2>/dev/null || echo "??")
     CURRENT_HOST=$(hostname)
 }
 
-# --- MAIN UI RENDERER (New Full Design) ---
+# --- MAIN UI ---
 render_ui() {
     clear
     get_metrics
 
-    # Top Status Bar (Glass Pills)
-    echo -e " ${B_BLUE}${NC}${BG_SHADE}${W}  $CURRENT_HOST ${NC}${B_BLUE}${NC}  ${B_PURPLE}${NC}${BG_SHADE}${W}  $UPT ${NC}${B_PURPLE}${NC}  ${B_GREEN}${NC}${BG_SHADE}${W}  $DISK ${NC}${B_GREEN}${NC}  ${B_CYAN}${NC}${BG_SHADE}${W}  ${CPU}% ${B_PURPLE}RAM ${RAM}%${NC}${B_CYAN}${NC}"
-    echo -e ""
+    echo -e " ${B_BLUE}${NC}${BG_SHADE}${W}  $CURRENT_HOST ${NC}${B_BLUE}${NC}  ${B_PURPLE}${NC}${BG_SHADE}${W}  $UPT ${NC}${B_PURPLE}${NC}  ${B_GREEN}${NC}${BG_SHADE}${W}  $DISK ${NC}${B_GREEN}${NC}  ${B_CYAN}${NC}${BG_SHADE}${W}  ${CPU}% RAM ${RAM}%${NC}${B_CYAN}${NC}"
 
-    # NEW BIG BANNER (Modern Gradient Style)
+    echo ""
     echo -e "${B_CYAN}   ██████╗  ██████╗ ██████╗ ██╗███╗   ██╗ ██████╗     ██╗  ██╗██╗   ██╗██████╗ ${NC}"
     echo -e "${B_CYAN}  ██╔════╝ ██╔═══██╗██╔══██╗██║████╗  ██║██╔════╝     ██║  ██║██║   ██║██╔══██╗${NC}"
     echo -e "${B_PURPLE}  ██║  ███╗██║   ██║██║  ██║██║██╔██╗ ██║██║  ███╗    ███████║██║   ██║██████╔╝${NC}"
@@ -44,27 +43,23 @@ render_ui() {
     echo -e "                  ${G}GODXARSH — ${NC}"
 
     echo -e " ${G}────────────────────────────────────────────────────────────────────────────────${NC}"
-    echo -e ""
-
-    # System Health
+    echo ""
     echo -e " ${W}◉ SYSTEM STATUS${NC}"
     printf "   ${G}CPU Usage:${NC} ${B_CYAN}%3s%%${NC}     ${G}RAM Usage:${NC} ${B_PURPLE}%3s%%${NC}     ${G}Network:${NC} ${B_GREEN}● CONNECTED${NC}\n" "$CPU" "$RAM"
-    echo -e ""
-
-    # Main Menu - Segmented Glass Style
+    echo ""
     echo -e " ${B_CYAN} DEPLOYMENT & SERVICES${NC}"
-    echo -e " ${G}├─${NC} ${W}[1]${NC} VPS           ${G}├─${NC} ${W}[5]${NC} Themes "
-    echo -e " ${G}├─${NC} ${W}[2]${NC} Panel         ${G}├─${NC} ${W}[6]${NC} System "
+    echo -e " ${G}├─${NC} ${W}[1]${NC} VPS           ${G}├─${NC} ${W}[5]${NC} Themes"
+    echo -e " ${G}├─${NC} ${W}[2]${NC} Panel         ${G}├─${NC} ${W}[6]${NC} System"
     echo -e " ${G}├─${NC} ${W}[3]${NC} Wings         ${G}├─${NC} ${W}[7]${NC} Container"
-    echo -e " ${G}└─${NC} ${W}[8]${NC} ${B_GREEN}New Module${NC}           ${G}   ${NC}"
+    echo -e " ${G}└─${NC} ${W}[8]${NC} ${B_GREEN}New Module${NC}"
 
-    echo -e ""
+    echo ""
     echo -e " ${B_PURPLE} MAINTENANCE & TOOLS${NC}"
-    echo -e " ${G}├─${NC} ${W}[4]${NC} Toolbox              ${G}└─${NC} ${B_RED}${NC}${BG_SHADE}${W} [0] SHUTDOWN SYSTEM ${NC}${B_RED}${NC}"
+    echo -e " ${G}├─${NC} ${W}[4]${NC} Toolbox       ${G}└─${NC} ${B_RED}[0] SHUTDOWN SYSTEM${NC}"
     echo -e " ${G}└─${NC} ${W}[9]${NC} Extras"
 
     echo -e "\n ${G}────────────────────────────────────────────────────────────────────────────────${NC}"
-    echo -ne " ${B_CYAN}➜${NC} ${W}Enter Option${NC} ${G}(0-9):${NC} "
+    echo -ne " ${B_CYAN}➜${NC} ${W}Enter Option${NC} ${G}(0-9): "
 }
 
 # --- MAIN LOOP ---
@@ -72,31 +67,31 @@ while true; do
     render_ui
     read -r opt
 
-    case $opt in
-        1) bash <(curl -s https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/setup%20vm/menu.sh) ;;
-        2) bash <(curl -s https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/panel/1.sh) ;;
-        3) bash <(curl -s https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/wings/run.sh) ;;
-        4) bash <(curl -s https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/toolbox/run.sh) ;;
-        5) bash <(curl -s https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/theme/run.sh) ;;
-        6) bash <(curl -s https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/Extras/System1.sh ;;
-        7) bash <(curl -s https://raw.githubusercontent.com/nobita329/ptero/refs/heads/main/ptero/no-kvm/run.sh) ;;
+    case "$opt" in
+        1) bash <(curl -fsSL "https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/setup%20vm/menu.sh") ;;
+        2) bash <(curl -fsSL "https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/panel/1.sh") ;;
+        3) bash <(curl -fsSL "https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/wings/run.sh") ;;
+        4) bash <(curl -fsSL "https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/toolbox/run.sh") ;;
+        5) bash <(curl -fsSL "https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/theme/run.sh") ;;
+        6) bash <(curl -fsSL "https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/Extras/System1.sh") ;;
+        7) bash <(curl -fsSL "https://raw.githubusercontent.com/nobita329/ptero/refs/heads/main/ptero/no-kvm/run.sh") ;;
 
-        # New Options (Ready for you to fill)
-        8) 
+        8)
             echo -e "\n ${B_GREEN}▶ Launching New Module...${NC}"
             echo -e " ${G}(Add your new script/command here)${NC}"
             sleep 1.8
             ;;
-        9) 
+
+        9)
             echo -e "\n ${B_PURPLE}▶ Opening Extra Tools...${NC}"
-            bash <(curl -s https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/Extras/run.sh)
+            bash <(curl -fsSL "https://raw.githubusercontent.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/main/Extras/run.sh")
             echo -e " ${G}More features coming in future updates.${NC}"
             sleep 1.5
             ;;
 
         0|exit|quit)
-            echo -e "\n ${B_RED}● DISCONNECTED${NC}  Goodbye, Godxarsh."
-            exit 0 
+            echo -e "\n ${B_RED}● DISCONNECTED${NC} Goodbye, Godxarsh."
+            exit 0
             ;;
 
         *)
