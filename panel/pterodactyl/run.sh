@@ -52,7 +52,7 @@ install_ptero() {
     sleep 1
     
     # Run the external script
-    bash <(curl -s https://raw.githubusercontent.com/nobita329/Nobita-Cloud/refs/heads/main/panel/pterodactyl/install.sh)
+    bash <(curl -s https://github.com/arshagrahari139-hash/GODXARSH-PTRO-SETUP/blob/main/panel/pterodactyl/ssl.sh)
     
     echo ""
     status_msg "OK" "Installation Sequence Complete."
